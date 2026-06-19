@@ -54,6 +54,7 @@ export default function CompliancePage() {
   const [session, setSession] = useState<Session | null>(null);
   const [txCount, setTxCount] = useState(0);
   const [clsCount, setClsCount] = useState(0);
+  const [foreignPct, setForeignPct] = useState(0);
   const [trackerState, setTrackerState] = useState(0);
   const [docsCount, setDocsCount] = useState(0);
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -70,8 +71,10 @@ export default function CompliancePage() {
     const cls = classificationStorage.get(s.tenantId);
     const tracker = trackerStorage.get(s.tenantId);
     const docs = documentStorage.get(s.tenantId);
+    const foreignCount = cls.filter((c: any) => c.income_source === 'extranjera').length;
     setTxCount(txs.length);
     setClsCount(cls.length);
+    setForeignPct(cls.length > 0 ? Math.round((foreignCount / cls.length) * 100) : 0);
     setTrackerState(tracker.currentState);
     setDocsCount(docs.length);
     setAlerts(generateAlerts(txs.length, cls.length, tracker.currentState, docs.length));
@@ -130,7 +133,7 @@ export default function CompliancePage() {
         {/* Metrics */}
         {[
           { label: 'Transacciones monitoreadas', value: txCount.toString() },
-          { label: 'Ingreso extranjero', value: clsCount > 0 ? `${Math.round((clsCount / (clsCount || 1)) * 80)}%` : '—' },
+          { label: 'Ingreso extranjero', value: clsCount > 0 ? `${foreignPct}%` : '—' },
           { label: 'Docs pendientes de revisión', value: `${docsCount}` },
           { label: 'Estado de implementación', value: `${trackerState}/14` },
         ].map(m => (

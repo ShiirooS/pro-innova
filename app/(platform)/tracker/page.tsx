@@ -47,6 +47,9 @@ export default function TrackerPage() {
     if (cls.length > 0) autoState = Math.max(autoState, 4);
 
     const updated = { ...t, currentState: Math.max(t.currentState, autoState) };
+    if (updated.currentState !== t.currentState) {
+      trackerStorage.set(s.tenantId, updated);
+    }
     setTracker(updated);
     setSelected(updated.currentState);
     setNoteText(updated.notes[updated.currentState] ?? '');

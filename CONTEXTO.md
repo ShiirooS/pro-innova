@@ -215,7 +215,7 @@ Tipos TypeScript en `types/index.ts`.
 | # | Qué falta | Impacto | Dificultad |
 |---|---|---|---|
 | 1 | **Responsive mobile** — sidebar colapsa mal en < 1024px. No hay breakpoints para mobile. | Alto | Media |
-| 2 | **Página de propuesta (Estado 6)** — El plan describe que el cliente ve setup fee, retainer, pasos de implementación y firma la propuesta. No existe UI para esto, solo el estado en el tracker. | Medio | Media |
+| 2 | **Página de propuesta (Estado 6)** — ~~No existe UI para esto~~ Ya implementada en `app/(platform)/proposal/page.tsx`: muestra resumen fiscal, 3 planes, cronograma de 12 semanas, y firma mock. | ~~Medio~~ Resuelto | — |
 | 3 | **Notificaciones en tiempo real** — Las alertas del sidebar se calculan solo al montar. Si el usuario completa un paso, el badge no se actualiza hasta recargar. | Bajo | Baja |
 | 4 | **Edición de perfil** — La página `/profile` es solo lectura. En producción debería permitir actualizar país, empresa, pasarelas y volumen. | Bajo | Baja |
 
@@ -226,6 +226,19 @@ Tipos TypeScript en `types/index.ts`.
 | 1 | **`npm install` después de cambios en `package.json`** — Se removieron `framer-motion`, `stripe`, `@stripe/stripe-js`. El usuario debe correr `npm install` en su máquina para que `node_modules` quede sincronizado. | Crítico para builds | N/A — solo ejecutar |
 | 2 | **Sin loading.tsx por ruta** — Solo existe en `(platform)/loading.tsx`. Rutas como `/simulator` o `/tracker` podrían tener skeletons específicos. | Bajo | Baja |
 | 3 | **`complianceStorage` poco usado** — El módulo de compliance lee de `localStorage` con `complianceStorage` pero la mayoría del estado se recalcula cada vez. Podría persistir el reporte generado. | Bajo | Baja |
+
+### Correcciones aplicadas (sesión de verificacion)
+
+| # | Bug | Archivo | Fix |
+|---|---|---|---|
+| 1 | `stripe` y `@stripe/stripe-js` listados en `package.json` aunque eliminados | `package.json` | Removidos de `dependencies` |
+| 2 | Etiqueta "Ingresos mensuales" era incorrecta — el valor es anual (`monthlyRevenue * 12`) | `proposal/page.tsx` | Cambiada a "Ingresos anuales" |
+| 3 | `estimatedTax * 12` duplicaba la anualización — `estimatedTax` ya es anual | `proposal/page.tsx` | Removida la multiplicacion `* 12` |
+| 4 | "Ingreso extranjero" en compliance siempre mostraba 80% hardcodeado | `compliance/page.tsx` | Calculo real basado en clasificaciones con `income_source === 'extranjera'` |
+| 5 | Growth tier retainer mostraba B/.750/mes pero la propuesta usaba B/.799 | `profile/page.tsx` | Corregido a `B/.799/mes` |
+| 6 | Auto-advance del tracker no persistia en localStorage — dashboard mostraba estado viejo | `tracker/page.tsx` | Agregado `trackerStorage.set()` al actualizar estado automatico |
+
+---
 
 ### Lo que NO se implementará (fuera del alcance del mockup)
 

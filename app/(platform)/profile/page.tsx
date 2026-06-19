@@ -15,7 +15,7 @@ const TIERS = [
   {
     name: 'Growth',
     setup: 'B/.5,000',
-    retainer: 'B/.750/mes',
+    retainer: 'B/.799/mes',
     desc: 'Startups con pasarelas, documentación bancaria y coordinación profesional',
     color: 'var(--accent-gold)',
     current: true,

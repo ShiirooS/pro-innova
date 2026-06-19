@@ -131,8 +131,8 @@ export default function ProposalPage() {
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { label: 'Ingresos mensuales', value: `$${simulation.currentScenario.totalIncome.toLocaleString()}`, color: 'var(--text-primary)' },
-              { label: 'Impuesto actual / año', value: `$${(simulation.currentScenario.estimatedTax * 12).toLocaleString()}`, color: 'var(--accent-red)' },
+              { label: 'Ingresos anuales', value: `$${simulation.currentScenario.totalIncome.toLocaleString()}`, color: 'var(--text-primary)' },
+              { label: 'Impuesto actual / año', value: `$${simulation.currentScenario.estimatedTax.toLocaleString()}`, color: 'var(--accent-red)' },
               { label: 'Ahorro proyectado', value: `$${simulation.netSavings.toLocaleString()}`, color: 'var(--accent-gold)' },
               { label: 'Break-even', value: `Mes ${simulation.breakEvenMonths}`, color: 'var(--success)' },
             ].map(card => (
