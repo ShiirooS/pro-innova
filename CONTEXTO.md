@@ -237,6 +237,7 @@ Tipos TypeScript en `types/index.ts`.
 | 4 | "Ingreso extranjero" en compliance siempre mostraba 80% hardcodeado | `compliance/page.tsx` | Calculo real basado en clasificaciones con `income_source === 'extranjera'` |
 | 5 | Growth tier retainer mostraba B/.750/mes pero la propuesta usaba B/.799 | `profile/page.tsx` | Corregido a `B/.799/mes` |
 | 6 | Auto-advance del tracker no persistia en localStorage — dashboard mostraba estado viejo | `tracker/page.tsx` | Agregado `trackerStorage.set()` al actualizar estado automatico |
+| 7 | Profile se contradecia: arriba "Starter (Mockup)" pero abajo marcaba Growth como "Tu plan / Activo" (hardcodeado) | `profile/page.tsx` | Tarjeta "Plan actual" y resaltado de tier ahora derivados del plan real del tenant |
 
 ---
 

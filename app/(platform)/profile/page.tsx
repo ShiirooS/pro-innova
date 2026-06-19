@@ -18,7 +18,6 @@ const TIERS = [
     retainer: 'B/.799/mes',
     desc: 'Startups con pasarelas, documentación bancaria y coordinación profesional',
     color: 'var(--accent-gold)',
-    current: true,
   },
   {
     name: 'Premium',
@@ -72,7 +71,7 @@ export default function ProfilePage() {
                 { icon: Building2, label: 'Empresa / Proyecto', value: profile?.companyName ?? '—' },
                 { icon: Globe, label: 'País de residencia', value: profile?.country ?? '—' },
                 { icon: TrendingUp, label: 'Volumen mensual estimado', value: profile?.monthlyVolume ?? '—' },
-                { icon: CreditCard, label: 'Plan actual', value: 'Starter (Mockup)' },
+                { icon: CreditCard, label: 'Plan actual', value: profile?.plan ? `${profile.plan.charAt(0).toUpperCase()}${profile.plan.slice(1)} (Mockup)` : '—' },
               ].map(({ icon: Icon, label, value }) => (
                 <div key={label} className="p-3 rounded-lg" style={{ background: 'var(--bg-elevated)' }}>
                   <div className="flex items-center gap-2 mb-1">
@@ -160,32 +159,35 @@ export default function ProfilePage() {
         <h2 className="text-sm font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Planes de servicio</h2>
         <p className="text-xs mb-5" style={{ color: 'var(--text-muted)' }}>Modelo premium híbrido — setup fee único + retainer mensual</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {TIERS.map(tier => (
+          {TIERS.map(tier => {
+            const isCurrent = profile?.plan?.toLowerCase() === tier.name.toLowerCase();
+            return (
             <div
               key={tier.name}
               className="p-4 rounded-lg border relative"
               style={{
-                background: tier.current ? `${tier.color}10` : 'var(--bg-elevated)',
-                borderColor: tier.current ? tier.color : 'var(--border)',
+                background: isCurrent ? `${tier.color}10` : 'var(--bg-elevated)',
+                borderColor: isCurrent ? tier.color : 'var(--border)',
               }}
             >
-              {tier.current && (
+              {isCurrent && (
                 <div className="absolute -top-2.5 left-4 px-2 py-0.5 rounded text-xs font-bold" style={{ background: tier.color, color: '#0A0F1E' }}>
                   Tu plan
                 </div>
               )}
-              <p className="font-semibold mb-3" style={{ color: tier.current ? tier.color : 'var(--text-primary)' }}>{tier.name}</p>
+              <p className="font-semibold mb-3" style={{ color: isCurrent ? tier.color : 'var(--text-primary)' }}>{tier.name}</p>
               <p className="font-mono text-xl font-bold mb-0.5" style={{ color: tier.color }}>{tier.setup}</p>
               <p className="text-xs mb-3" style={{ color: 'var(--text-muted)' }}>setup fee + {tier.retainer}</p>
               <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{tier.desc}</p>
-              {tier.current && (
+              {isCurrent && (
                 <div className="flex items-center gap-1 mt-3">
                   <CheckCircle2 className="w-3 h-3" style={{ color: tier.color }} />
                   <span className="text-xs font-medium" style={{ color: tier.color }}>Activo</span>
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
