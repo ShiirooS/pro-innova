@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { AlertTriangle, TrendingUp, ArrowRight } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
-import { sessionStorage, classificationStorage, simulationStorage, profileStorage } from '@/lib/storage';
+import { sessionStorage, classificationStorage, simulationStorage, profileStorage, trackerStorage } from '@/lib/storage';
 import { SimulationInput, SimulationResult, Session } from '@/types';
 import { calculateSimulation, formatCurrency, TAX_RATES_BY_COUNTRY } from '@/lib/calculations';
 import { useRouter } from 'next/navigation';
@@ -68,12 +68,29 @@ export default function SimulatorPage() {
   const handleSave = () => {
     if (!session || !result) return;
     simulationStorage.set(session.tenantId, result);
-    toast.success('Simulación guardada');
+    // Auto-advance tracker to state 5 (revisión profesional)
+    const tracker = trackerStorage.get(session.tenantId);
+    if (tracker.currentState < 5) {
+      trackerStorage.set(session.tenantId, {
+        ...tracker,
+        currentState: 5,
+        history: [...tracker.history, { state: 4, completedAt: new Date().toISOString() }],
+      });
+    }
+    toast.success('Simulación guardada — tracker actualizado');
   };
 
   const handleStartImplementation = () => {
     if (!session || !result) return;
     simulationStorage.set(session.tenantId, result);
+    const tracker = trackerStorage.get(session.tenantId);
+    if (tracker.currentState < 5) {
+      trackerStorage.set(session.tenantId, {
+        ...tracker,
+        currentState: 5,
+        history: [...tracker.history, { state: 4, completedAt: new Date().toISOString() }],
+      });
+    }
     router.push('/tracker');
   };
 

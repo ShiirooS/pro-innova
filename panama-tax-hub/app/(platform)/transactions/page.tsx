@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 
 import { toast } from 'sonner';
 import { Zap, CheckCircle2, RefreshCw, Brain, TrendingUp, AlertCircle, ChevronUp, ChevronDown } from 'lucide-react';
-import { sessionStorage, transactionStorage, classificationStorage } from '@/lib/storage';
+import { sessionStorage, transactionStorage, classificationStorage, trackerStorage } from '@/lib/storage';
 import { StripeTransaction, TransactionClassification, Session } from '@/types';
-import { MOCK_TRANSACTIONS, formatAmount, toUSD, COUNTRY_FLAGS, PRODUCT_TYPE_LABELS, PRODUCT_TYPE_COLORS } from '@/lib/stripe-mock';
+import { generatePersonalizedTransactions, formatAmount, toUSD, COUNTRY_FLAGS, PRODUCT_TYPE_LABELS, PRODUCT_TYPE_COLORS } from '@/lib/stripe-mock';
+import { profileStorage } from '@/lib/storage';
 
 type Tab = 'connect' | 'transactions' | 'classify';
 type SortKey = 'description' | 'amount' | 'created' | 'country';
@@ -69,13 +70,24 @@ export default function TransactionsPage() {
     setConnecting(true);
     for (let i = 0; i < connectSteps.length; i++) {
       setConnectStep(i);
-      await new Promise(r => setTimeout(r, 800 + Math.random() * 400));
+      await new Promise(r => setTimeout(r, 700 + Math.random() * 500));
     }
     if (!session) return;
-    transactionStorage.set(session.tenantId, MOCK_TRANSACTIONS);
-    setTransactions(MOCK_TRANSACTIONS);
+    const profile = profileStorage.get(session.tenantId);
+    const txs = generatePersonalizedTransactions(session.tenantId, profile?.monthlyVolume ?? '$5,000 – $20,000 / mes');
+    transactionStorage.set(session.tenantId, txs);
+    setTransactions(txs);
+    // Auto-advance tracker to state 2 (ingesta y normalización)
+    const tracker = trackerStorage.get(session.tenantId);
+    if (tracker.currentState < 2) {
+      trackerStorage.set(session.tenantId, {
+        ...tracker,
+        currentState: 2,
+        history: [...tracker.history, { state: 0, completedAt: new Date().toISOString() }, { state: 1, completedAt: new Date().toISOString() }],
+      });
+    }
     setConnecting(false);
-    toast.success('Stripe conectado — 10 transacciones sincronizadas');
+    toast.success(`Stripe conectado — ${txs.length} transacciones sincronizadas`);
     setTab('transactions');
   };
 
@@ -105,7 +117,20 @@ export default function TransactionsPage() {
       await new Promise(r => setTimeout(r, 400));
       classificationStorage.set(session.tenantId, data.classifications);
       setClassifications(data.classifications);
-      toast.success('¡Clasificación completada con IA!');
+      // Auto-advance tracker to state 4 (simulación fiscal)
+      const tracker = trackerStorage.get(session.tenantId);
+      if (tracker.currentState < 4) {
+        trackerStorage.set(session.tenantId, {
+          ...tracker,
+          currentState: 4,
+          history: [
+            ...tracker.history.filter(h => h.state < 3),
+            { state: 2, completedAt: new Date().toISOString() },
+            { state: 3, completedAt: new Date().toISOString() },
+          ],
+        });
+      }
+      toast.success(`¡Clasificación completada — ${data.classifications.length} transacciones analizadas!`);
       setTab('classify');
     } catch (err) {
       toast.error('Error al clasificar transacciones. Intenta de nuevo.');
